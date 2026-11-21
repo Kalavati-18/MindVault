@@ -1,0 +1,15 @@
+Quantum Computing Fundamentals
+Course: PHYS/CS 450 - Quantum Information Science
+Module: Qubits, Superposition, and Quantum Gates
+
+1. CLASSICAL BITS VS. QUANTUM BITS (QUBITS)
+Classical computers store and process data using binary digits (bits) which exist strictly in state 0 or 1.
+A quantum bit (qubit) is a two-state quantum-mechanical system described mathematically as a unit vector in a two-dimensional complex Hilbert space.
+A general qubit state is represented as |psi> = alpha |0> + beta |1>, where alpha and beta are complex probability amplitudes satisfying |alpha|^2 + |beta|^2 = 1.
+
+2. QUANTUM SUPERPOSITION AND ENTANGLEMENT
+- Superposition: Unlike classical bits, a qubit can exist in a linear combination of both basis states simultaneously until a measurement is performed. Upon measurement, the state collapses to |0> with probability |alpha|^2 or |1> with probability |beta|^2.
+- Quantum Entanglement: Entanglement is a phenomenon where the quantum states of two or more particles are inextricably linked such that the state of each particle cannot be described independently of the state of the others, regardless of spatial distance. For example, the Bell state |Phi+> = (|00> + |11>) / sqrt(2).
+
+3. NO-CLONING THEOREM
+The No-Cloning Theorem, proved by Wootters, Zurek, and Dieks in 1982, states that it is impossible to create an identical copy of an arbitrary unknown quantum state using unitary operations. This fundamental limitation provides the foundation for quantum cryptography (such as BB84 key distribution) and prevents classical backup routines in quantum architectures.

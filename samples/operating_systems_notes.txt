@@ -1,0 +1,23 @@
+Operating Systems & Computer Architecture
+Course: CS 301 - Operating Systems
+Instructor: Dr. Sarah Lin
+
+1. PROCESS MANAGEMENT AND CONCURRENCY
+A process is a program in execution. The operating system represents each process using a Process Control Block (PCB) which stores the program counter, CPU registers, CPU scheduling information, memory-management information, and accounting data.
+
+2. VIRTUAL MEMORY AND PAGING
+Virtual memory is a storage allocation scheme in which secondary memory can be addressed as though it were part of main memory.
+Paging is a memory management technique where the physical address space of a process can be non-contiguous.
+- Virtual addresses are split into a Page Number (p) and a Page Offset (d).
+- The Page Table translates the page number to a physical frame number.
+- A Translation Lookaside Buffer (TLB) is a high-speed hardware cache used to speed up virtual-to-physical address translation. TLB hits typically take 1 nanosecond, while a TLB miss requires a memory table lookup taking 50 to 100 nanoseconds.
+
+3. DEADLOCK CONDITIONS
+A deadlock in a multiprogramming system occurs when two or more processes are unable to proceed because each is waiting for the other to release a resource.
+According to the Coffman conditions, deadlock can arise if and only if all four conditions hold simultaneously:
+1. Mutual Exclusion: At least one resource must be held in a non-shareable mode.
+2. Hold and Wait: A process must be currently holding at least one resource and requesting additional resources being held by other processes.
+3. No Preemption: Resources cannot be forcibly preempted; they can only be released voluntarily by the process holding them.
+4. Circular Wait: A closed chain of processes exists such that each process holds at least one resource that is needed by the next process in the chain.
+
+Prevention strategies eliminate deadlock by ensuring that at least one of these four conditions cannot hold.

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindVault — AI Personal Knowledge Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234f46e5'><path d='M12 2a9 9 0 0 0-9 9c0 3.87 2.45 7.17 5.92 8.41.45.08.62-.2.62-.43v-1.52c-2.4.52-2.91-1.16-2.91-1.16-.4-1.02-.97-1.3-.97-1.3-.79-.54.06-.53.06-.53.87.06 1.33.9 1.33.9.78 1.33 2.05.95 2.55.72.08-.56.3-.95.55-1.17-1.92-.22-3.94-.96-3.94-4.28 0-.95.34-1.72.9-2.33-.09-.22-.39-1.1.09-2.3 0 0 .73-.23 2.4 1.15A8.36 8.36 0 0 1 12 7.77c.74.01 1.48.1 2.18.29 1.66-1.38 2.39-1.15 2.39-1.15.48 1.2.18 2.08.09 2.3.56.61.9 1.38.9 2.33 0 3.33-2.03 4.05-3.96 4.27.31.27.59.8.59 1.61v2.39c0 .24.16.52.62.43A9.004 9.004 0 0 0 21 11a9 9 0 0 0-9-9z'/></svg>">
+</head>
+<body>
+  <div class="app-layout">
+    
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">🧠</div>
+        <div class="brand-text">
+          <h1>MindVault</h1>
+          <span class="brand-tagline">AI Personal Knowledge & Study Assistant</span>
+        </div>
+      </div>
+
+      <div class="nav-badges">
+        <span class="badge" id="badge-model">
+          <span class="badge-dot"></span>
+          <span id="model-label">Model: gemini-3.5-flash-lite</span>
+        </span>
+        <span class="badge badge-subtle" id="badge-docs-count">
+          📚 <span id="doc-count-label">0 Documents</span>
+        </span>
+        <button class="btn btn-outline btn-sm" id="btn-view-audit" title="View operational audit log">
+          📋 Audit Trail
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <div class="main-content">
+      
+      <!-- Left Sidebar: Section Navigation + Document Library -->
+      <aside class="sidebar">
+        
+        <!-- Study Tools Navigation -->
+        <div class="nav-section-card">
+          <span class="sidebar-section-title">Study Assistant Tools</span>
+          <nav class="nav-tabs" id="nav-tabs">
+            <button class="nav-tab active" data-section="chat">
+              <span class="tab-icon">💬</span>
+              <span class="tab-label">Chat with Notes</span>
+            </button>
+            <button class="nav-tab" data-section="summarization">
+              <span class="tab-icon">📝</span>
+              <span class="tab-label">Summarization</span>
+            </button>
+            <button class="nav-tab" data-section="quiz">
+              <span class="tab-icon">❓</span>
+              <span class="tab-label">Interactive Quiz</span>
+            </button>
+            <button class="nav-tab" data-section="exam-prep">
+              <span class="tab-icon">🎯</span>
+              <span class="tab-label">Exam Preparation</span>
+            </button>
+            <button class="nav-tab" data-section="quick-revision">
+              <span class="tab-icon">⚡</span>
+              <span class="tab-label">Quick Revision</span>
+            </button>
+            <button class="nav-tab" data-section="flashcards">
+              <span class="tab-icon">📇</span>
+              <span class="tab-label">Flashcards</span>
+            </button>
+            <button class="nav-tab" data-section="evaluation">
+              <span class="tab-icon">📊</span>
+              <span class="tab-label">Evaluation & Test</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card upload-card">
+          <div class="card-header">
+            <h2>Add Study Notes</h2>
+            <span class="format-pill">PDF & TXT (Max 10MB)</span>
+          </div>
+
+          <div class="drop-zone" id="drop-zone">
+            <input type="file" id="file-input" multiple accept=".pdf,.txt" class="file-input-hidden">
+            <div class="drop-zone-content">
+              <div class="upload-icon">📂</div>
+              <p class="drop-prompt"><strong>Drag & drop notes here</strong></p>
+              <p class="drop-subtext">or <span class="browse-link">browse files</span></p>
+            </div>
+            <div class="upload-progress" id="upload-progress" style="display: none;">
+              <div class="spinner"></div>
+              <span id="upload-progress-text">Indexing local embeddings...</span>
+            </div>
+          </div>
+
+          <div id="upload-error" class="alert alert-error" style="display: none;"></div>
+          <div id="upload-success" class="alert alert-success" style="display: none;"></div>
+        </div>
+
+        <!-- Document Library Card -->
+        <div class="card library-card">
+          <div class="card-header">
+            <h2>Document Library</h2>
+            <button class="btn-text btn-danger-text" id="btn-clear-docs" title="Clear all documents from memory">
+              Clear All
+            </button>
+          </div>
+
+          <div class="library-stats">
+            <div class="stat-item">
+              <span class="stat-value" id="stat-docs">0</span>
+              <span class="stat-label">Files</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-chunks">0</span>
+              <span class="stat-label">Chunks</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-engine">Local</span>
+              <span class="stat-label">MiniLM</span>
+            </div>
+          </div>
+
+          <!-- Document List -->
+          <div class="doc-list" id="doc-list">
+            <div class="doc-empty-state" id="doc-empty-state">
+              <p>No study notes loaded yet.</p>
+              <small>Upload PDF or TXT files to begin studying.</small>
+            </div>
+          </div>
+
+          <!-- Session Notice -->
+          <div class="session-notice">
+            <span class="notice-icon">ℹ️</span>
+            <p><strong>In-Memory Session:</strong> Documents are stored in memory for privacy. If server restarts, please re-upload your files.</p>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Right Panel: Multi-Tool Container -->
+      <main class="tool-viewport" id="tool-viewport">
+        
+        <!-- SECTION 1: CHAT WITH NOTES -->
+        <section class="tool-section active" id="section-chat">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>💬 Chat with Notes</h2>
+              <div class="doc-scope-container">
+                <label for="chat-doc-scope">Document Scope:</label>
+                <select id="chat-doc-scope" class="doc-scope-selector" data-section="chat">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="chat-controls">
+              <div class="prompt-toggle" title="Select Prompt Style">
+                <select id="prompt-select" class="prompt-select">
+                  <option value="advanced" selected>Advanced (ReAct Grounded)</option>
+                  <option value="baseline">Baseline (Simple)</option>
+                </select>
+              </div>
+              <button class="btn btn-subtle btn-sm" id="btn-clear-chat" title="Clear chat messages">
+                🗑️ Clear Chat
+              </button>
+            </div>
+          </div>
+
+          <div class="messages-container" id="messages-container">
+            <div class="welcome-card" id="welcome-card">
+              <div class="welcome-avatar">🎓</div>
+              <h2>Welcome to MindVault Study Assistant!</h2>
+              <p>Ask questions grounded strictly in your selected study notes. If a concept is outside your notes, MindVault clearly offers a General Knowledge answer.</p>
+              
+              <div class="suggested-prompts-section">
+                <span class="suggested-title">💡 Try asking about your notes:</span>
+                <div class="suggested-prompts-grid">
+                  <button class="prompt-chip" data-prompt="What are the key concepts and topics covered in my notes?">
+                    "What are the key concepts and topics covered in my notes?"
+                  </button>
+                  <button class="prompt-chip" data-prompt="Summarize the main definitions, formulas, or rules.">
+                    "Summarize the main definitions, formulas, or rules."
+                  </button>
+                  <button class="prompt-chip" data-prompt="What are the four Coffman conditions for deadlocks?">
+                    "What are the four Coffman conditions for deadlocks?"
+                  </button>
+                  <button class="prompt-chip" data-prompt="Explain PLC (Programmable Logic Controllers)">
+                    "Explain PLC (Programmable Logic Controllers)"
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-wrapper">
+            <form id="chat-form" class="chat-form">
+              <div class="input-container">
+                <textarea
+                  id="query-input"
+                  class="query-input"
+                  placeholder="Ask a question about your study materials... (Enter to send, Shift+Enter for newline)"
+                  rows="1"
+                  maxlength="1000"
+                ></textarea>
+                <div class="input-actions">
+                  <span class="char-counter" id="char-counter">0 / 1000</span>
+                  <button type="submit" class="btn btn-primary btn-send" id="btn-send" title="Send question">
+                    <span>Send</span> ➤
+                  </button>
+                </div>
+              </div>
+            </form>
+            <div class="disclaimer-text">
+              Grounded answers are strictly cited from retrieved note excerpts. General Knowledge answers are clearly flagged.
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: SUMMARIZATION -->
+        <section class="tool-section" id="section-summarization">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>📝 Document Summarization</h2>
+              <div class="doc-scope-container">
+                <label for="summarize-doc-scope">Document Scope:</label>
+                <select id="summarize-doc-scope" class="doc-scope-selector" data-section="summarize">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <div class="btn-group">
+                <button class="btn btn-subtle btn-sm active-mode" data-summary-type="detailed" id="btn-sum-detailed">Detailed</button>
+                <button class="btn btn-subtle btn-sm" data-summary-type="short" id="btn-sum-short">Short</button>
+                <button class="btn btn-subtle btn-sm" data-summary-type="chapter" id="btn-sum-chapter">Chapter-wise</button>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-summary">✨ Generate Summary</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="summary-content">
+            <div class="tool-empty-card" id="summary-empty">
+              <div class="empty-icon">📝</div>
+              <h3>Generate an In-Depth Summary</h3>
+              <p>Extract overall subjects, core concepts, chapter/section breakdowns, key terminology, and source citations across the whole document.</p>
+              <button class="btn btn-primary" id="btn-empty-summary">Generate Detailed Summary</button>
+            </div>
+            <div class="tool-result-card" id="summary-result" style="display: none;">
+              <div class="result-toolbar">
+                <span class="result-meta-badge" id="summary-meta-badge">Detailed Summary</span>
+                <button class="btn btn-outline btn-sm" id="btn-copy-summary">📋 Copy Summary</button>
+              </div>
+              <div class="markdown-body" id="summary-markdown"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: QUIZ -->
+        <section class="tool-section" id="section-quiz">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>❓ Interactive MCQ Quiz</h2>
+              <div class="doc-scope-container">
+                <label for="quiz-doc-scope">Document Scope:</label>
+                <select id="quiz-doc-scope" class="doc-scope-selector" data-section="quiz">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions quiz-controls">
+              <div class="control-group">
+                <label for="quiz-difficulty">Difficulty:</label>
+                <select id="quiz-difficulty" class="form-select-sm">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="quiz-count">Questions:</label>
+                <select id="quiz-count" class="form-select-sm">
+                  <option value="3">3 Questions</option>
+                  <option value="5" selected>5 Questions</option>
+                  <option value="10">10 Questions</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-quiz">🎲 Generate Quiz</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="quiz-content">
+            <div class="tool-empty-card" id="quiz-empty">
+              <div class="empty-icon">❓</div>
+              <h3>Test Your Knowledge with MCQs</h3>
+              <p>Generate practice questions with 4 options grounded directly in your study notes. Answers are hidden until you submit.</p>
+              <button class="btn btn-primary" id="btn-empty-quiz">Start a 5-Question Quiz</button>
+            </div>
+
+            <!-- Quiz Questions Form -->
+            <div class="quiz-wrapper" id="quiz-wrapper" style="display: none;">
+              <div class="quiz-header-card">
+                <div class="quiz-progress-text" id="quiz-progress-text">5 Questions Generated</div>
+                <div class="quiz-score-badge" id="quiz-score-badge" style="display: none;"></div>
+              </div>
+              <form id="quiz-form" class="quiz-form">
+                <div id="quiz-questions-list" class="quiz-questions-list"></div>
+                <div class="quiz-form-footer">
+                  <button type="submit" class="btn btn-primary" id="btn-submit-quiz">✅ Submit Answers & Score</button>
+                  <button type="button" class="btn btn-outline" id="btn-retake-quiz" style="display: none;">🔄 Retake Quiz</button>
+                  <button type="button" class="btn btn-subtle" id="btn-new-quiz">➕ New Quiz</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: EXAM PREPARATION -->
+        <section class="tool-section" id="section-exam-prep">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>🎯 Exam Preparation & Practice</h2>
+              <div class="doc-scope-container">
+                <label for="examprep-doc-scope">Document Scope:</label>
+                <select id="examprep-doc-scope" class="doc-scope-selector" data-section="examprep">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <div class="control-group">
+                <label for="examprep-format">Question Format:</label>
+                <select id="examprep-format" class="form-select-sm">
+                  <option value="all" selected>All (2, 5, 10 Marks)</option>
+                  <option value="2-mark">2-Mark Conceptual</option>
+                  <option value="5-mark">5-Mark Explanatory</option>
+                  <option value="10-mark">10-Mark Comprehensive</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-examprep">📑 Generate Practice Exam</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="examprep-content">
+            <div class="tool-empty-card" id="examprep-empty">
+              <div class="empty-icon">🎯</div>
+              <h3>Prepare for Examinations</h3>
+              <p>Generate high-yield exam practice questions (2-mark definitions, 5-mark conceptual, 10-mark in-depth), model answers, marking schemes, and revision advice.</p>
+              <button class="btn btn-primary" id="btn-empty-examprep">Generate Exam Prep Material</button>
+            </div>
+            <div class="tool-result-card" id="examprep-result" style="display: none;">
+              <div class="result-toolbar">
+                <span class="result-meta-badge">Exam Practice & Model Answers</span>
+                <button class="btn btn-outline btn-sm" id="btn-copy-examprep">📋 Copy Practice Questions</button>
+              </div>
+              <div class="markdown-body" id="examprep-markdown"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: QUICK REVISION -->
+        <section class="tool-section" id="section-quick-revision">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>⚡ Quick Revision & Cheat Sheet</h2>
+              <div class="doc-scope-container">
+                <label for="revision-doc-scope">Document Scope:</label>
+                <select id="revision-doc-scope" class="doc-scope-selector" data-section="revision">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <div class="btn-group">
+                <button class="btn btn-subtle btn-sm active-mode" data-revision-mode="compact" id="btn-rev-compact">Compact Cheat Sheet</button>
+                <button class="btn btn-subtle btn-sm" data-revision-mode="detailed" id="btn-rev-detailed">Detailed Revision</button>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-revision">⚡ Generate Revision Sheet</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="revision-content">
+            <div class="tool-empty-card" id="revision-empty">
+              <div class="empty-icon">⚡</div>
+              <h3>Fast High-Yield Revision</h3>
+              <p>Generate rapid revision bullets, definitions glossary, formulas/rules, and side-by-side comparison tables for pre-exam review.</p>
+              <button class="btn btn-primary" id="btn-empty-revision">Generate Compact Cheat Sheet</button>
+            </div>
+            <div class="tool-result-card" id="revision-result" style="display: none;">
+              <div class="result-toolbar">
+                <span class="result-meta-badge" id="revision-meta-badge">Compact Revision Sheet</span>
+                <button class="btn btn-outline btn-sm" id="btn-copy-revision">📋 Copy Sheet</button>
+              </div>
+              <div class="markdown-body" id="revision-markdown"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: FLASHCARDS -->
+        <section class="tool-section" id="section-flashcards">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>📇 Active Recall Flashcards</h2>
+              <div class="doc-scope-container">
+                <label for="flashcard-doc-scope">Document Scope:</label>
+                <select id="flashcard-doc-scope" class="doc-scope-selector" data-section="flashcard">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <div class="control-group">
+                <label for="flashcard-count">Cards:</label>
+                <select id="flashcard-count" class="form-select-sm">
+                  <option value="4">4 Cards</option>
+                  <option value="6" selected>6 Cards</option>
+                  <option value="10">10 Cards</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-flashcards">📇 Generate Flashcards</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="flashcards-content">
+            <div class="tool-empty-card" id="flashcards-empty">
+              <div class="empty-icon">📇</div>
+              <h3>Active Recall Study Cards</h3>
+              <p>Extract interactive front/back cards from your notes. Test yourself, mark cards as Known or Needs Revision, and shuffle.</p>
+              <button class="btn btn-primary" id="btn-empty-flashcards">Generate 6 Flashcards</button>
+            </div>
+
+            <div class="flashcards-view" id="flashcards-view" style="display: none;">
+              <div class="flashcards-status-bar">
+                <span class="fc-counter" id="fc-counter">Card 1 of 6</span>
+                <div class="fc-stats-pills">
+                  <span class="pill pill-success" id="pill-fc-known">Known: 0</span>
+                  <span class="pill pill-warning" id="pill-fc-revision">Needs Revision: 0</span>
+                </div>
+                <div class="fc-filter-toggle">
+                  <label><input type="checkbox" id="fc-filter-revision"> Needs Revision Only</label>
+                </div>
+              </div>
+
+              <!-- 3D Card Container -->
+              <div class="flashcard-container" id="flashcard-container" title="Click to flip card">
+                <div class="flashcard-inner" id="flashcard-inner">
+                  <div class="flashcard-face flashcard-front">
+                    <span class="card-side-tag">QUESTION / PROMPT</span>
+                    <div class="card-text" id="fc-front-text">Question here</div>
+                    <span class="card-hint">Click card to reveal answer</span>
+                  </div>
+                  <div class="flashcard-face flashcard-back">
+                    <span class="card-side-tag">ANSWER / EXPLANATION</span>
+                    <div class="card-text" id="fc-back-text">Answer here</div>
+                    <span class="card-source" id="fc-source-text">Source: notes.pdf</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Flashcard Navigation & Status Controls -->
+              <div class="flashcard-controls">
+                <button class="btn btn-outline" id="btn-fc-prev">⬅️ Prev</button>
+                <button class="btn btn-subtle" id="btn-fc-flip">🔄 Flip Card</button>
+                <button class="btn btn-outline" id="btn-fc-next">Next ➡️</button>
+                <button class="btn btn-subtle" id="btn-fc-shuffle">🔀 Shuffle</button>
+              </div>
+
+              <div class="flashcard-knowledge-actions">
+                <button class="btn btn-known" id="btn-fc-mark-known">✓ Mark as Known</button>
+                <button class="btn btn-revision" id="btn-fc-mark-revision">🔄 Mark for Revision</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: EVALUATION & TEST -->
+        <section class="tool-section" id="section-evaluation">
+          <div class="tool-header">
+            <div class="header-left">
+              <h2>📊 Comprehensive Self-Evaluation</h2>
+              <div class="doc-scope-container">
+                <label for="eval-doc-scope">Document Scope:</label>
+                <select id="eval-doc-scope" class="doc-scope-selector" data-section="eval">
+                  <option value="all">📚 All Uploaded Documents</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <div class="control-group">
+                <label for="eval-difficulty">Difficulty:</label>
+                <select id="eval-difficulty" class="form-select-sm">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-generate-eval">📝 Create Evaluation Test</button>
+            </div>
+          </div>
+
+          <div class="tool-content-area" id="evaluation-content">
+            <div class="tool-empty-card" id="evaluation-empty">
+              <div class="empty-icon">📊</div>
+              <h3>Automated Practice Exam & AI Grading</h3>
+              <p>Take a structured test combining MCQs and Short Answer Questions. Short answers are evaluated via semantic similarity, returning a score, topic strengths/weaknesses, and detailed feedback.</p>
+              <button class="btn btn-primary" id="btn-empty-eval">Start a Test</button>
+            </div>
+
+            <!-- Test Form -->
+            <div class="eval-test-wrapper" id="eval-test-wrapper" style="display: none;">
+              <div class="eval-test-header">
+                <h3>Practice Assessment (16 Marks Total)</h3>
+                <span class="format-pill">3 MCQs + 2 Short Answer Questions</span>
+              </div>
+              <form id="eval-test-form" class="eval-test-form">
+                <div id="eval-questions-list" class="eval-questions-list"></div>
+                <div class="eval-form-footer">
+                  <button type="submit" class="btn btn-primary" id="btn-submit-eval">📊 Submit Test for AI Grading</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Evaluation Grade Results -->
+            <div class="eval-results-wrapper" id="eval-results-wrapper" style="display: none;">
+              <div class="eval-score-card">
+                <div class="score-main">
+                  <span class="score-number" id="eval-score-num">0 / 16</span>
+                  <span class="score-pct" id="eval-score-pct">(0%)</span>
+                </div>
+                <div class="eval-topic-breakdown">
+                  <div class="eval-topic-col">
+                    <strong>💪 Strengths:</strong>
+                    <ul id="eval-strengths-list"></ul>
+                  </div>
+                  <div class="eval-topic-col">
+                    <strong>📈 Needs Review:</strong>
+                    <ul id="eval-weaknesses-list"></ul>
+                  </div>
+                </div>
+                <div class="eval-disclaimer-pill" id="eval-disclaimer-pill">
+                  ℹ️ AI-assigned marks are estimates based on semantic meaning and concept coverage. Review detailed answers below.
+                </div>
+              </div>
+
+              <div id="eval-detailed-review" class="eval-detailed-review"></div>
+              <div class="eval-result-footer">
+                <button class="btn btn-primary" id="btn-eval-retake">🔄 Retake / New Assessment</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Operational Audit Modal -->
+  <div class="modal-backdrop" id="audit-modal" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>📋 Operational Audit Trail (Last 50 Queries)</h3>
+        <button class="modal-close" id="btn-close-audit">&times;</button>
+      </div>
+      <div class="modal-body" id="audit-modal-body">
+        <p class="text-muted">Loading audit log...</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" id="btn-clear-audit">Clear Logs</button>
+        <button class="btn btn-primary btn-sm" id="btn-modal-done">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

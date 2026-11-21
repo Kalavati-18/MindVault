@@ -1,0 +1,16 @@
+Cell Biology & Molecular Genetics
+Course: BIO 110 - Fundamentals of Life Sciences
+Topic: Eukaryotic Cell Organelles and Bioenergetics
+
+1. THE NUCLEUS AND GENETIC BLUEPRINT
+The nucleus is the master control center of eukaryotic cells, enclosed by a double-layered nuclear membrane known as the nuclear envelope. It houses deoxyribonucleic acid (DNA), which is packaged with histone proteins into chromatin fibers. The nucleolus is a dense subnuclear structure responsible for synthesizing ribosomal RNA (rRNA) and assembling ribosome subunits.
+
+2. MITOCHONDRIA: THE CELLULAR POWERHOUSE
+Mitochondria are double-membraned organelles that generate the majority of the chemical energy required by the cell, in the form of Adenosine Triphosphate (ATP).
+- The outer mitochondrial membrane is permeable to small ions and molecules through porin channels.
+- The inner mitochondrial membrane is folded into cristae to dramatically increase surface area for the electron transport chain (ETC) and ATP synthase complexes.
+- Through oxidative phosphorylation and the Krebs cycle (citric acid cycle), glucose metabolites are oxidized to produce up to 30-32 ATP molecules per glucose molecule.
+- Mitochondria contain their own circular DNA (mtDNA) and replicate independently by binary fission, supporting the endosymbiotic theory.
+
+3. RIBOSOMES AND PROTEIN SYNTHESIS
+Ribosomes are cellular molecular machines composed of ribosomal RNA and proteins that translate messenger RNA (mRNA) into polypeptide chains. They exist either free in the cytoplasm (synthesizing cytosolic proteins) or bound to the rough endoplasmic reticulum (synthesizing membrane and secretory proteins).
